@@ -1,0 +1,238 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-cream-100 text-forest-900 font-sans;
+    overflow-x: hidden;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-cream-200;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-forest-300 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-forest-400;
+  }
+
+  /* Selection color */
+  ::selection {
+    @apply bg-forest-200 text-forest-900;
+  }
+}
+
+@layer components {
+  /* Container */
+  .container-custom {
+    @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .container-narrow {
+    @apply w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Typography */
+  .heading-display {
+    @apply font-serif text-display font-medium tracking-tight text-forest-900;
+  }
+
+  .heading-xl {
+    @apply font-serif text-heading-xl font-medium text-forest-900;
+  }
+
+  .heading-lg {
+    @apply font-serif text-heading-lg font-medium text-forest-900;
+  }
+
+  .heading {
+    @apply font-serif text-heading font-medium text-forest-900;
+  }
+
+  .body-lg {
+    @apply font-sans text-body-lg text-forest-800;
+  }
+
+  .body {
+    @apply font-sans text-body text-forest-700;
+  }
+
+  .body-sm {
+    @apply font-sans text-body-sm text-forest-600;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 
+           font-sans font-medium text-body-sm
+           rounded-full transition-all duration-300 ease-smooth
+           focus:outline-none focus:ring-2 focus:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-forest-900 text-cream-50 
+           hover:bg-forest-800 hover:shadow-medium
+           focus:ring-forest-500
+           active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply btn bg-cream-50 text-forest-900 border border-forest-200
+           hover:bg-cream-200 hover:border-forest-300
+           focus:ring-forest-300
+           active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-forest-700
+           hover:bg-forest-50 hover:text-forest-900
+           focus:ring-forest-200;
+  }
+
+  .btn-lg {
+    @apply px-8 py-4 text-body;
+  }
+
+  .btn-sm {
+    @apply px-4 py-2 text-body-sm;
+  }
+
+  /* Form inputs */
+  .input {
+    @apply w-full px-4 py-3 
+           font-sans text-body text-forest-900
+           bg-cream-50 border border-forest-200 rounded-xl
+           placeholder:text-forest-400
+           transition-all duration-200 ease-smooth
+           focus:outline-none focus:border-forest-400 focus:ring-2 focus:ring-forest-100
+           hover:border-forest-300;
+  }
+
+  .input-error {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
+  }
+
+  .input-success {
+    @apply border-forest-500 focus:border-forest-600 focus:ring-forest-100;
+  }
+
+  .label {
+    @apply block text-body-sm font-medium text-forest-700 mb-2;
+  }
+
+  .error-message {
+    @apply text-caption text-red-500 mt-1;
+  }
+
+  /* Cards */
+  .card {
+    @apply bg-cream-50 rounded-2xl border border-cream-300 
+           shadow-soft transition-all duration-300 ease-smooth;
+  }
+
+  .card-hover {
+    @apply card hover:shadow-medium hover:-translate-y-1 hover:border-cream-400;
+  }
+
+  /* Glass effect */
+  .glass {
+    @apply bg-cream-50/80 backdrop-blur-md border border-cream-200/50;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-3 py-1 
+           text-caption font-medium rounded-full
+           bg-forest-100 text-forest-700;
+  }
+
+  .badge-success {
+    @apply bg-green-100 text-green-700;
+  }
+
+  .badge-warning {
+    @apply bg-amber-100 text-amber-700;
+  }
+
+  .badge-error {
+    @apply bg-red-100 text-red-700;
+  }
+
+  /* Divider */
+  .divider {
+    @apply w-full h-px bg-gradient-to-r from-transparent via-forest-200 to-transparent;
+  }
+
+  /* Section spacing */
+  .section {
+    @apply py-16 md:py-24;
+  }
+
+  .section-lg {
+    @apply py-24 md:py-32;
+  }
+}
+
+@layer utilities {
+  /* Gradient text */
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-forest-700 via-forest-600 to-sage-600;
+  }
+
+  /* Hide scrollbar */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Aspect ratios */
+  .aspect-product {
+    aspect-ratio: 3/4;
+  }
+
+  .aspect-hero {
+    aspect-ratio: 16/10;
+  }
+
+  /* Line clamp */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
