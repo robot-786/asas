@@ -8,7 +8,8 @@ import { FadeInUp, FadeInLeft, FadeInRight, StaggerContainer, StaggerItem, Float
 import { Button, MotionButton } from '@/components/ui/Button'
 import { Marquee, TrustedByMarquee } from '@/components/ui/Marquee'
 import { FeaturedProductCard } from '@/components/products/ProductCard'
-import { products, heroContent } from '@/data/products'
+import { heroContent } from '@/data/products'
+import type { Product } from '@/types'
 
 const trustedByItems = [
   { id: '1', text: 'Loved by Many Satisfied Customers' },
@@ -35,7 +36,7 @@ const features = [
   },
 ]
 
-export function HeroSection() {
+export function HeroSection({ products }: { products: Product[] }) {
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-gradient-to-br from-cream-100 via-cream-200 to-beige-100">
       {/* Background decorative elements */}
@@ -118,7 +119,7 @@ export function HeroSection() {
                 {/* Product Image */}
                 <Image
                   src="/images/product-1.jpg"
-                  alt="Fermented Onion Hair Growth Spray"
+                  alt="Asas Hair Growth Spray"
                   fill
                   className="object-cover"
                   priority
@@ -156,8 +157,12 @@ export function TrustedBySection() {
   )
 }
 
-export function FeaturedProductSection() {
+export function FeaturedProductSection({ products }: { products: Product[] }) {
   const featuredProduct = products[0]
+
+  if (!featuredProduct) {
+    return null
+  }
 
   return (
     <section className="section bg-cream-50">
@@ -244,13 +249,13 @@ export function WhyChooseUsSection() {
 
           {/* Image */}
           <FadeInRight>
-            <div className="relative aspect-square bg-forest-800 rounded-3xl overflow-hidden">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <Leaf className="w-24 h-24 text-forest-600 mx-auto mb-4" />
-                  <span className="font-serif text-xl text-forest-500">Product Showcase</span>
-                </div>
-              </div>
+            <div className="relative aspect-square rounded-3xl overflow-hidden shadow-elevated">
+              <Image
+                src="/images/hero-bg.jpg"
+                alt="Asas Product Showcase"
+                fill
+                className="object-cover"
+              />
             </div>
           </FadeInRight>
         </div>

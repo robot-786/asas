@@ -68,34 +68,52 @@ export function ProductDetail({ product }: ProductDetailProps) {
                 className="relative aspect-square bg-cream-200 rounded-3xl overflow-hidden"
                 layoutId={`product-image-${product.id}`}
               >
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <ShoppingBag className="w-24 h-24 text-forest-300 mx-auto mb-4" />
-                    <span className="font-serif text-xl text-forest-400">Product Image</span>
+                {product.images && product.images.length > 0 && product.images[selectedImageIndex]?.url ? (
+                  <img
+                    src={product.images[selectedImageIndex].url}
+                    alt={product.images[selectedImageIndex].alt || product.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-center">
+                      <ShoppingBag className="w-24 h-24 text-forest-300 mx-auto mb-4" />
+                      <span className="font-serif text-xl text-forest-400">No Image</span>
+                    </div>
                   </div>
-                </div>
+                )}
               </motion.div>
 
               {/* Thumbnail Grid */}
-              <div className="grid grid-cols-4 gap-3">
-                {product.images.map((image, index) => (
-                  <motion.button
-                    key={image.id}
-                    onClick={() => setSelectedImageIndex(index)}
-                    className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${
-                      selectedImageIndex === index
-                        ? 'border-forest-900'
-                        : 'border-transparent hover:border-forest-300'
-                    }`}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <div className="absolute inset-0 bg-cream-200 flex items-center justify-center">
-                      <Droplets className="w-6 h-6 text-forest-300" />
-                    </div>
-                  </motion.button>
-                ))}
-              </div>
+              {product.images && product.images.length > 1 && (
+                <div className="grid grid-cols-4 gap-3">
+                  {product.images.map((image, index) => (
+                    <motion.button
+                      key={image.id}
+                      onClick={() => setSelectedImageIndex(index)}
+                      className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${
+                        selectedImageIndex === index
+                          ? 'border-forest-900'
+                          : 'border-transparent hover:border-forest-300'
+                      }`}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      {image.url ? (
+                        <img
+                          src={image.url}
+                          alt={image.alt || product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-cream-200 flex items-center justify-center">
+                          <Droplets className="w-6 h-6 text-forest-300" />
+                        </div>
+                      )}
+                    </motion.button>
+                  ))}
+                </div>
+              )}
             </div>
           </FadeInLeft>
 
@@ -145,24 +163,26 @@ export function ProductDetail({ product }: ProductDetailProps) {
               </div>
 
               {/* Benefits */}
-              <div className="mb-8">
-                <ul className="space-y-3">
-                  {product.benefits.map((benefit, index) => (
-                    <motion.li
-                      key={index}
-                      className="flex items-start gap-3"
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                    >
-                      <div className="w-5 h-5 rounded-full bg-forest-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Check className="w-3 h-3 text-forest-600" />
-                      </div>
-                      <span className="text-forest-700">{benefit}</span>
-                    </motion.li>
-                  ))}
-                </ul>
-              </div>
+              {product.benefits && product.benefits.length > 0 && (
+                <div className="mb-8">
+                  <ul className="space-y-3">
+                    {product.benefits.map((benefit, index) => (
+                      <motion.li
+                        key={index}
+                        className="flex items-start gap-3"
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                      >
+                        <div className="w-5 h-5 rounded-full bg-forest-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <Check className="w-3 h-3 text-forest-600" />
+                        </div>
+                        <span className="text-gray-700">{benefit}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {/* Quantity & Add to Cart */}
               <div className="space-y-4 mb-8">
@@ -228,7 +248,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </FadeInUp>
 
           <StaggerContainer className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            {product.howToUse.map((step) => (
+            {product.howToUse && product.howToUse.map((step) => (
               <StaggerItem key={step.id}>
                 <div className="text-center">
                   <div className="w-20 h-20 mx-auto mb-4 bg-cream-200 rounded-full flex items-center justify-center">
@@ -259,11 +279,19 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </FadeInUp>
 
           <StaggerContainer className="grid md:grid-cols-3 gap-8">
-            {product.ingredients.map((ingredient) => (
+            {product.ingredients && product.ingredients.map((ingredient) => (
               <StaggerItem key={ingredient.id}>
                 <div className="card p-6 text-center h-full">
-                  <div className="w-24 h-24 mx-auto mb-4 bg-cream-200 rounded-full flex items-center justify-center">
-                    <Leaf className="w-10 h-10 text-forest-500" />
+                  <div className="w-24 h-24 mx-auto mb-4 bg-cream-200 rounded-full overflow-hidden flex items-center justify-center">
+                    {ingredient.image ? (
+                      <img
+                        src={ingredient.image}
+                        alt={ingredient.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Leaf className="w-10 h-10 text-forest-500" />
+                    )}
                   </div>
                   <h3 className="font-serif text-xl font-medium text-forest-900 mb-3">
                     {ingredient.name}
@@ -305,9 +333,20 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </FadeInUp>
 
           <StaggerContainer className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {product.reviews.map((review) => (
+            {product.reviews && product.reviews.map((review) => (
               <StaggerItem key={review.id}>
                 <div className="card p-6 h-full flex flex-col">
+                  {/* Review Image */}
+                  {review.image && (
+                    <div className="w-full h-32 mb-4 rounded-lg overflow-hidden">
+                      <img
+                        src={review.image}
+                        alt={`Review by ${review.name}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  
                   {/* Stars */}
                   <div className="flex gap-1 mb-3">
                     {[...Array(review.rating)].map((_, i) => (
@@ -320,17 +359,17 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
                   {/* Content */}
                   <p className="text-forest-700 text-body flex-1 mb-4">
-                    "{review.content}"
+                    "{review.comment}"
                   </p>
 
                   {/* Author */}
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-forest-900">
-                      {review.author}
+                      {review.name}
                     </span>
-                    {review.verified && (
-                      <span className="badge badge-success text-xs">
-                        Verified
+                    {review.date && (
+                      <span className="text-forest-500 text-xs">
+                        {new Date(review.date).toLocaleDateString()}
                       </span>
                     )}
                   </div>

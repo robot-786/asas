@@ -39,8 +39,8 @@ export function ProductCard({ product }: ProductCardProps) {
           transition={{ duration: 0.3 }}
         >
           <Image
-            src={product.images[0]?.url}
-            alt={product.name}
+            src={product.images?.[0]?.url || '/images/placeholder.jpg'}
+            alt={product.images?.[0]?.alt || product.name}
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
@@ -153,12 +153,20 @@ export function FeaturedProductCard({ product }: FeaturedProductCardProps) {
             whileHover={{ scale: 1.02 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center">
-                <ShoppingBag className="w-16 h-16 text-forest-300 mx-auto mb-2" />
-                <span className="text-forest-400 text-body">Product Image</span>
+            {product.images?.[0]?.url ? (
+              <img
+                src={product.images[0].url}
+                alt={product.images[0].alt || product.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center">
+                  <ShoppingBag className="w-16 h-16 text-forest-300 mx-auto mb-2" />
+                  <span className="text-forest-400 text-body">Product Image</span>
+                </div>
               </div>
-            </div>
+            )}
           </motion.div>
         </Link>
 

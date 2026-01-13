@@ -21,9 +21,6 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
-# Vercel
-.vercel
-
 # IDE
 .idea/
 .vscode/
@@ -39,3 +36,6 @@ Thumbs.db
 
 # Testing
 coverage/
+
+# Local Netlify folder
+.netlify

@@ -118,17 +118,17 @@ export function CartDrawer() {
                       <div className="flex gap-4">
                         {/* Product Image */}
                         <div className="relative w-20 h-20 bg-cream-200 rounded-xl overflow-hidden flex-shrink-0">
-                          <div className="absolute inset-0 flex items-center justify-center text-forest-400">
-                            <ShoppingBag className="w-8 h-8" />
-                          </div>
-                          {/* Uncomment when you have real images
-                          <Image
-                            src={item.product.images[0]?.url}
-                            alt={item.product.name}
-                            fill
-                            className="object-cover"
-                          />
-                          */}
+                          {item.product.images?.[0]?.url ? (
+                            <img
+                              src={item.product.images[0].url}
+                              alt={item.product.images[0].alt || item.product.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="absolute inset-0 flex items-center justify-center text-forest-400">
+                              <ShoppingBag className="w-8 h-8" />
+                            </div>
+                          )}
                         </div>
 
                         {/* Product Info */}

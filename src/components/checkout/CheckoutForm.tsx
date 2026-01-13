@@ -24,7 +24,8 @@ import { useCartStore } from '@/store/cart'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { FadeInUp, FadeInLeft, FadeInRight } from '@/components/ui/Animations'
-import { formatPrice, generateOrderId } from '@/lib/utils'
+import { formatPrice } from '@/lib/utils'
+import { submitOrder } from '@/actions/order'
 
 // Validation Schema
 const checkoutSchema = z.object({
@@ -88,31 +89,27 @@ export function CheckoutForm() {
     setIsSubmitting(true)
     
     try {
-      // Generate order ID
-      const newOrderId = generateOrderId()
+      // Prepare order items directly
+      const orderItems = items.map(item => ({
+        name: item.product.name,
+        quantity: item.quantity,
+        price: item.product.price,
+      }))
       
-      // Prepare order data
-      const orderData = {
-        orderId: newOrderId,
+      // Submit order to server action
+      const result = await submitOrder({
         customer: data,
-        items: items.map(item => ({
-          name: item.product.name,
-          quantity: item.quantity,
-          price: item.product.price,
-        })),
+        items: orderItems,
         totalPrice: finalTotal,
-        createdAt: new Date().toISOString(),
+      })
+
+      if (result.success && result.orderId) {
+        setOrderId(result.orderId)
+        setOrderComplete(true)
+        clearCart()
+      } else {
+        throw new Error(result.error || 'Order submission failed')
       }
-
-      // TODO: Send to Google Sheets via API route
-      console.log('Order submitted:', orderData)
-
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000))
-
-      setOrderId(newOrderId)
-      setOrderComplete(true)
-      clearCart()
     } catch (error) {
       console.error('Order submission failed:', error)
       alert('Something went wrong. Please try again.')
@@ -347,8 +344,18 @@ export function CheckoutForm() {
                 <ul className="space-y-4 mb-6">
                   {items.map((item) => (
                     <li key={item.product.id} className="flex gap-4">
-                      <div className="w-16 h-16 bg-cream-200 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <ShoppingBag className="w-6 h-6 text-forest-300" />
+                      <div className="w-16 h-16 bg-cream-200 rounded-xl overflow-hidden flex-shrink-0">
+                        {item.product.images?.[0]?.url ? (
+                          <img
+                            src={item.product.images[0].url}
+                            alt={item.product.images[0].alt || item.product.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <ShoppingBag className="w-6 h-6 text-forest-300" />
+                          </div>
+                        )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-forest-900 text-body-sm line-clamp-2">

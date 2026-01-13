@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { generateOrderId } from '@/lib/utils'
 import { CartItem } from '@/types'
+import { appendOrderToSheet, sendDiscordNotification, sendEmailNotification } from '@/lib/google-sheets-integration'
 
 // Validation Schema
 const orderSchema = z.object({
@@ -39,41 +40,58 @@ export async function submitOrder(data: SubmitOrderData): Promise<SubmitOrderRes
 
     // Generate order ID
     const orderId = generateOrderId()
+    const timestamp = new Date().toISOString()
 
-    // Prepare order data for Google Sheets
-    const orderRow = {
+    // Prepare order data
+    const orderData = {
       orderId,
-      dateTime: new Date().toISOString(),
-      customerName: validatedCustomer.fullName,
+      timestamp,
+      fullName: validatedCustomer.fullName,
       phone: validatedCustomer.phone,
       email: validatedCustomer.email,
       address: validatedCustomer.address,
       city: validatedCustomer.city,
-      cartItems: JSON.stringify(data.items),
-      totalPrice: data.totalPrice,
-      status: 'Pending',
+      deliveryMethod: 'Standard', // You can make this dynamic
       notes: validatedCustomer.notes || '',
+      items: data.items,
+      totalAmount: data.totalPrice,
     }
 
-    // TODO: Add Google Sheets integration here
-    // For now, we'll log the order and simulate success
-    console.log('New Order Received:', orderRow)
+    console.log('📝 Processing order:', orderId)
+    console.log('Order data:', JSON.stringify(orderData, null, 2))
 
-    // In production, you would:
-    // 1. Append row to Google Sheet using google-spreadsheet package
-    // 2. The Google Apps Script attached to the sheet will:
-    //    - Send Discord notification to admin
-    //    - Send email confirmation to customer
+    // Save to Google Sheets (non-blocking)
+    appendOrderToSheet(orderData)
+      .then(() => console.log('✅ Google Sheets integration completed'))
+      .catch(err => {
+        console.error('❌ Failed to save to Google Sheets:', err)
+        console.error('Error details:', err.message)
+      })
 
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    // Send Discord notification (non-blocking)
+    sendDiscordNotification(orderData)
+      .then(() => console.log('✅ Discord notification completed'))
+      .catch((err: any) => {
+        console.error('❌ Failed to send Discord notification:', err)
+        console.error('Error details:', err.message)
+      })
+
+    // Send email notification (non-blocking)
+    sendEmailNotification(orderData)
+      .then(() => console.log('✅ Email notification completed'))
+      .catch(err => {
+        console.error('❌ Failed to send email notification:', err)
+        console.error('Error details:', err.message)
+      })
+
+    console.log('✅ Order submitted successfully:', orderId)
 
     return {
       success: true,
       orderId,
     }
   } catch (error) {
-    console.error('Order submission error:', error)
+    console.error('❌ Order submission error:', error)
     
     if (error instanceof z.ZodError) {
       return {
@@ -87,13 +105,4 @@ export async function submitOrder(data: SubmitOrderData): Promise<SubmitOrderRes
       error: 'Failed to submit order. Please try again.',
     }
   }
-}
-
-// Helper function to format cart items for the sheet
-export function formatCartItems(items: CartItem[]): OrderItem[] {
-  return items.map(item => ({
-    name: item.product.name,
-    quantity: item.quantity,
-    price: item.product.price,
-  }))
 }

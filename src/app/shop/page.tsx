@@ -1,4 +1,4 @@
-import { getAllProducts } from '@/data/products'
+import { sanityClient, PRODUCTS_QUERY } from '@/lib/sanity'
 import { ProductCard } from '@/components/products/ProductCard'
 import { FadeInUp, StaggerContainer, StaggerItem } from '@/components/ui/Animations'
 import type { Metadata } from 'next'
@@ -8,8 +8,21 @@ export const metadata: Metadata = {
   description: 'Discover our collection of natural hair care products. Premium fermented onion hair growth sprays and more.',
 }
 
-export default function ShopPage() {
-  const products = getAllProducts()
+// Revalidate every 60 seconds
+export const revalidate = 60
+
+async function getProducts() {
+  try {
+    const products = await sanityClient.fetch(PRODUCTS_QUERY)
+    return products || []
+  } catch (error) {
+    console.error('Error fetching products:', error)
+    return []
+  }
+}
+
+export default async function ShopPage() {
+  const products = await getProducts()
 
   return (
     <div className="pt-24 pb-16">

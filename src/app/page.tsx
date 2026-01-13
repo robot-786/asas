@@ -6,13 +6,28 @@ import {
   TestimonialsSection,
   CTASection,
 } from '@/components/home/HomePageSections'
+import { sanityClient, PRODUCTS_QUERY } from '@/lib/sanity'
 
-export default function HomePage() {
+export const revalidate = 60
+
+async function getProducts() {
+  try {
+    const products = await sanityClient.fetch(PRODUCTS_QUERY)
+    return products || []
+  } catch (error) {
+    console.error('Error fetching products:', error)
+    return []
+  }
+}
+
+export default async function HomePage() {
+  const products = await getProducts()
+
   return (
     <>
-      <HeroSection />
+      <HeroSection products={products} />
       <TrustedBySection />
-      <FeaturedProductSection />
+      <FeaturedProductSection products={products} />
       <WhyChooseUsSection />
       <TestimonialsSection />
       <CTASection />
