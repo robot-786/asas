@@ -32,7 +32,7 @@ export interface Ingredient {
   name: string
   description: string
   icon?: string
-  imageUrl?: string
+  image?: string
 }
 
 export interface HowToUseStep {
@@ -45,12 +45,11 @@ export interface HowToUseStep {
 
 export interface Review {
   id: string
-  author: string
+  name: string
   rating: number
-  title?: string
-  content: string
-  date: string
-  verified: boolean
+  comment: string
+  date?: string
+  image?: string
 }
 
 // Cart Types
